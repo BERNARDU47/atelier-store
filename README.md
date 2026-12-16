@@ -3,7 +3,7 @@
 A modern, responsive e-commerce frontend built with Vanilla JavaScript and Bootstrap 5. 
 This project focuses on a clean, minimal UI with a fully functional shopping cart that persists data using LocalStorage.
 
-🔗 **[Live Demo (GitHub Pages)](https://fannas47.github.io/atelier-store/)**
+🔗 **[Live (GitHub Pages)](https://bernardu47.github.io/atelier-store/)**
 
 ---
 

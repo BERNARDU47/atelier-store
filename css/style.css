@@ -110,7 +110,7 @@
   .cart-badge {
     background-color: var(--accent);
     color: var(--dark);
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     min-width: 18px;
     height: 18px;
     display: inline-flex;
@@ -124,14 +124,16 @@
   
   /* ---------- Search Bar ---------- */
   .search-bar-wrapper {
-    max-height: 0;
-    overflow: hidden;
-    background-color: var(--surface);
-    border-bottom: 1px solid transparent;
-    transition: max-height 0.3s ease, border-color 0.3s ease;
+      max-height: 0;
+      visibility: hidden;
+      overflow: hidden;
+      background-color: var(--surface);
+      border-bottom: 1px solid transparent;
+      transition: max-height 0.3s ease, border-color 0.3s ease;
   }
   .search-bar-wrapper.open {
     max-height: 100px;
+    visibility: visible;
     border-bottom-color: var(--border);
   }
   
@@ -680,4 +682,8 @@
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
     }
+  }
+
+  #products, #about, #features {
+    scroll-margin-top: 90px;
   }

@@ -55,7 +55,8 @@ function renderProducts() {
     filtered = filtered.filter(p =>
       p.name.toLowerCase().includes(q) ||
       p.brand.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q));
+      p.category.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q));
   }
   if (filtered.length === 0) {
     gridEl.innerHTML = "";
@@ -146,7 +147,7 @@ function openQuickView(productId) {
       </div>
     </div>
   `;
-  const modal = new bootstrap.Modal(document.getElementById("quickViewModal"));
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("quickViewModal"));
   modal.show();
   document.querySelector(".add-from-quick").addEventListener("click", () => {
     addToCart(p.id);
@@ -225,17 +226,86 @@ function renderCart() {
     b.addEventListener("click", () => removeFromCart(Number(b.dataset.id))));
 }
 
-checkoutBtn.addEventListener("click", () => {
-  if (cart.length === 0) { showToast("Your cart is empty", "error"); return; }
+function openCheckoutModal() {
   const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
   const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 9.99;
-  const grand = subtotal + shipping;
-  if (confirm(`Order total: ${money(grand)}\n\nConfirm your order?`)) {
-    showToast("✅ Order placed successfully!", "success");
-    cart = []; saveCart(); renderCart();
-    bootstrap.Offcanvas.getInstance(document.getElementById("cartDrawer"))?.hide();
-  }
+  const total = subtotal + shipping;
+
+  const itemsHTML = cart.map(i => `
+    <div class="d-flex justify-content-between py-2 border-bottom">
+      <span>${i.name} × ${i.quantity}</span>
+      <span>${money(i.price * i.quantity)}</span>
+    </div>
+  `).join("");
+
+  document.getElementById("checkout-summary-body").innerHTML = `
+    ${itemsHTML}
+    <div class="d-flex justify-content-between pt-2"><span>Subtotal</span><span>${money(subtotal)}</span></div>
+    <div class="d-flex justify-content-between"><span>Shipping</span><span>${shipping === 0 ? "Free" : money(shipping)}</span></div>
+    <div class="d-flex justify-content-between fw-bold border-top pt-2 mt-2"><span>Total</span><span>${money(total)}</span></div>
+    <p class="text-muted small mt-3 mb-0 text-center">Demo checkout, no order placed</p>
+  `;
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("checkoutModal")).show();
+}
+
+checkoutBtn.addEventListener("click", () => {
+  if (cart.length === 0) { showToast("Your cart is empty", "error"); return; }
+  openCheckoutModal();
 });
+
+document.getElementById("confirm-checkout-btn").addEventListener("click", () => {
+  showToast("Demo checkout — no order placed", "success");
+  cart = []; saveCart(); renderCart();
+  bootstrap.Modal.getInstance(document.getElementById("checkoutModal"))?.hide();
+  bootstrap.Offcanvas.getInstance(document.getElementById("cartDrawer"))?.hide();
+});
+
+/* --- Newsletter form (Issue 16) --- */
+const newsletterForm = document.querySelector(".newsletter-form");
+if (newsletterForm) {
+  newsletterForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const emailInput = newsletterForm.querySelector("input");
+    const email = emailInput.value.trim();
+    if (!email) return;
+    showToast("Thanks! Check your inbox for 10% off.", "success");
+    emailInput.value = "";
+  });
+}
+
+/* --- Compute trust stats from PRODUCTS (Issue 23) --- */
+function renderTrustStats() {
+  const totalReviews = PRODUCTS.reduce((sum, p) => sum + p.reviews, 0);
+  const weightedSum = PRODUCTS.reduce((sum, p) => sum + p.rating * p.reviews, 0);
+  const averageRating = totalReviews > 0 ? weightedSum / totalReviews : 0;
+  const reviewsDisplay = Math.floor(totalReviews / 100) * 100;
+  const reviewsRounded = reviewsDisplay.toLocaleString("en-US") + "+";
+  const ratingDisplay = averageRating.toFixed(1);
+
+  const heroRating = document.getElementById("hero-rating");
+  const heroReviews = document.getElementById("hero-review-count");
+  const aboutRating = document.getElementById("about-rating-avg");
+  const aboutReviews = document.getElementById("about-review-total");
+
+  if (heroRating) heroRating.textContent = ratingDisplay;
+  if (heroReviews) heroReviews.textContent = reviewsRounded;
+  if (aboutRating) aboutRating.textContent = ratingDisplay + "★";
+  if (aboutReviews) aboutReviews.textContent = reviewsRounded;
+}
+
+/* --- Close mobile nav on link click (Issue 19) --- */
+const mainNav = document.getElementById("mainNav");
+if (mainNav) {
+  document.querySelectorAll("#mainNav .nav-link").forEach(link => {
+    link.addEventListener("click", () => {
+      if (mainNav.classList.contains("show")) {
+        bootstrap.Collapse.getOrCreateInstance(mainNav).hide();
+      }
+    });
+  });
+}
 
 renderProducts();
 renderCart();
+renderTrustStats();
